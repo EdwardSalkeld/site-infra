@@ -115,6 +115,46 @@ def fastmail_dns():
 fastmail_dns()
 
 
+def dnssec():
+    # Signing alone changes nothing for resolvers: validation starts only once
+    # the DS record below is published at the registrar
+    zone_dnssec = cloudflare.ZoneDnssec(
+        "zone-dnssec",
+        zone_id=zone,
+        status="active",
+    )
+    pulumi.export("dnssec_status", zone_dnssec.status)
+    pulumi.export("dnssec_ds", zone_dnssec.ds)
+    pulumi.export("dnssec_key_tag", zone_dnssec.key_tag)
+    pulumi.export("dnssec_algorithm", zone_dnssec.algorithm)
+    pulumi.export("dnssec_digest_type", zone_dnssec.digest_type)
+    pulumi.export("dnssec_digest", zone_dnssec.digest)
+
+
+dnssec()
+
+
+def hsts():
+    # Short max-age and no subdomains or preload while this beds in, so a
+    # mistake expires within a day. Only proxied names get the header.
+    cloudflare.ZoneSetting(
+        "zone-hsts",
+        zone_id=zone,
+        setting_id="security_header",
+        value={
+            "strict_transport_security": {
+                "enabled": True,
+                "max_age": 86400,
+                "include_subdomains": False,
+                "preload": False,
+            },
+        },
+    )
+
+
+hsts()
+
+
 # main personal site
 personal = StaticSiteConfig()
 personal.build_config = {
