@@ -134,6 +134,27 @@ def dnssec():
 dnssec()
 
 
+def hsts():
+    # Short max-age and no subdomains or preload while this beds in, so a
+    # mistake expires within a day. Only proxied names get the header.
+    cloudflare.ZoneSetting(
+        "zone-hsts",
+        zone_id=zone,
+        setting_id="security_header",
+        value={
+            "strict_transport_security": {
+                "enabled": True,
+                "max_age": 86400,
+                "include_subdomains": False,
+                "preload": False,
+            },
+        },
+    )
+
+
+hsts()
+
+
 # main personal site
 personal = StaticSiteConfig()
 personal.build_config = {
