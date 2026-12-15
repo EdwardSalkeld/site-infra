@@ -135,8 +135,9 @@ dnssec()
 
 
 def hsts():
-    # Short max-age and no subdomains or preload while this beds in, so a
-    # mistake expires within a day. Only proxied names get the header.
+    # No includeSubDomains, and so no preload: other names in the zone serve
+    # plain HTTP on other ports, which a browser would then upgrade. Only
+    # proxied names get the header.
     cloudflare.ZoneSetting(
         "zone-hsts",
         zone_id=zone,
@@ -144,7 +145,7 @@ def hsts():
         value={
             "strict_transport_security": {
                 "enabled": True,
-                "max_age": 86400,
+                "max_age": 31536000,
                 "include_subdomains": False,
                 "preload": False,
             },
