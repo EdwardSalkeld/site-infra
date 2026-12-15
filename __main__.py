@@ -135,9 +135,8 @@ dnssec()
 
 
 def hsts():
-    # No includeSubDomains, and so no preload: other names in the zone serve
-    # plain HTTP on other ports, which a browser would then upgrade. Only
-    # proxied names get the header.
+    # No includeSubDomains, and so no preload: a name added to the zone later
+    # would be forced to HTTPS for a year. Only proxied names get the header.
     cloudflare.ZoneSetting(
         "zone-hsts",
         zone_id=zone,
