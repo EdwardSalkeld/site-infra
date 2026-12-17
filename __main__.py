@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pulumi
 import pulumi_cloudflare as cloudflare
@@ -25,8 +26,8 @@ class StaticSiteConfig:
     domain_name: str = domain_name
 
 
-def static_site(config: StaticSiteConfig):
-    pages_projects = cloudflare.PagesProject(
+def pages_project(config: StaticSiteConfig):
+    return cloudflare.PagesProject(
         f"{config.resource_name}-pages-project",
         account_id=account_id,
         name=config.site_name,
@@ -45,6 +46,9 @@ def static_site(config: StaticSiteConfig):
         },
     )
 
+
+def static_site(config: StaticSiteConfig):
+    pages_projects = pages_project(config)
     cloudflare.PagesDomain(
         f"{config.resource_name}-pages-domain",
         account_id=account_id,
@@ -179,23 +183,40 @@ liff_config.build_config = {
 }
 static_site(liff_config)
 
-# Golden Key browser game
-static_site(
-    StaticSiteConfig(
+# Each game deploys independently. Only the Worker owns the shared hostname.
+games = {
+    "golden-key": StaticSiteConfig(
         resource_name="golden-key",
-        site_name="salkeld-game",
+        site_name="salkeld-golden-key",
         repo_name="golden-key",
-        domain_name=f"game.{domain_name}",
         build_config={
             "build_caching": False,
-            # Pages serves golden-key.html at /golden-key without a trailing slash.
-            "build_command": (
-                "node build.mjs && mkdir -p public"
-                " && cp index.html public/golden-key.html"
-                " && cp FONT-LICENSE.txt public/"
-            ),
+            "build_command": "node build.mjs && mkdir -p public && cp index.html FONT-LICENSE.txt public/",
             "destination_dir": "/public",
             "root_dir": "/",
         },
-    )
+    ),
+}
+origins = {slug: pages_project(game).subdomain for slug, game in games.items()}
+router = cloudflare.WorkersScript(
+    "game-router",
+    account_id=account_id,
+    script_name="salkeld-game",
+    main_module="game-router.mjs",
+    content=Path(__file__).with_name("game-router.mjs").read_text(encoding="utf-8"),
+    compatibility_date="2025-12-01",
+    bindings=[
+        {
+            "name": "GAMES",
+            "type": "plain_text",
+            "text": pulumi.Output.json_dumps(origins),
+        }
+    ],
+)
+cloudflare.WorkersCustomDomain(
+    "game-domain",
+    account_id=account_id,
+    zone_id=zone,
+    hostname=f"game.{domain_name}",
+    service=router.script_name,
 )
