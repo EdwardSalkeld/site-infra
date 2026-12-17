@@ -178,3 +178,19 @@ liff_config.build_config = {
     "root_dir": "/",
 }
 static_site(liff_config)
+
+# Golden Key browser game
+static_site(
+    StaticSiteConfig(
+        resource_name="golden-key",
+        site_name="salkeld-golden-key",
+        repo_name="golden-key",
+        domain_name=f"golden-key.{domain_name}",
+        build_config={
+            "build_caching": False,
+            "build_command": "node build.mjs && mkdir -p public && cp index.html FONT-LICENSE.txt public/",
+            "destination_dir": "/public",
+            "root_dir": "/",
+        },
+    )
+)
