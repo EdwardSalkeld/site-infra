@@ -183,12 +183,17 @@ static_site(liff_config)
 static_site(
     StaticSiteConfig(
         resource_name="golden-key",
-        site_name="salkeld-golden-key",
+        site_name="salkeld-game",
         repo_name="golden-key",
-        domain_name=f"golden-key.{domain_name}",
+        domain_name=f"game.{domain_name}",
         build_config={
             "build_caching": False,
-            "build_command": "node build.mjs && mkdir -p public && cp index.html FONT-LICENSE.txt public/",
+            # Pages serves golden-key.html at /golden-key without a trailing slash.
+            "build_command": (
+                "node build.mjs && mkdir -p public"
+                " && cp index.html public/golden-key.html"
+                " && cp FONT-LICENSE.txt public/"
+            ),
             "destination_dir": "/public",
             "root_dir": "/",
         },
