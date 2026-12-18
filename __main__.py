@@ -185,6 +185,17 @@ static_site(liff_config)
 
 # Each game deploys independently. Only the Worker owns the shared hostname.
 games = {
+    "carpark": StaticSiteConfig(
+        resource_name="carpark",
+        site_name="salkeld-carpark",
+        repo_name="carpark",
+        build_config={
+            "build_caching": False,
+            "build_command": "node --test engine.test.js && mkdir -p public && cp index.html engine.js game.js public/",
+            "destination_dir": "/public",
+            "root_dir": "/",
+        },
+    ),
     "golden-key": StaticSiteConfig(
         resource_name="golden-key",
         site_name="salkeld-golden-key",

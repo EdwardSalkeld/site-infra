@@ -11,6 +11,12 @@ export default {
       return new Response("Game not found", { status: 404 });
     }
 
+    // Carpark loads scripts relative to its document URL.
+    if (slug === "carpark" && path.length === 0) {
+      url.pathname += "/";
+      return Response.redirect(url, 308);
+    }
+
     const origin = new URL("https://" + games[slug]);
     origin.pathname = "/" + path.join("/");
     origin.search = url.search;

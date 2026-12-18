@@ -44,6 +44,9 @@ uv run ty check .
 
 ## Games
 
+[Carpark](https://game.salkeld.net/carpark/) runs its engine tests before Pages publishes the HTML and two scripts. The Worker redirects `/carpark` to `/carpark/` so relative script URLs resolve within the game directory.
+
+
 The `salkeld-game` Worker owns `game.salkeld.net`. Each entry in the `games` dictionary creates an independent Pages project and maps its URL prefix to the project's assigned Pages hostname. For example, `/golden-key?map=2` requests `/?map=2` from the Golden Key project. The root is reserved for a future directory.
 
 To add a game, grant the Cloudflare GitHub app access to its repository and add a unique slug and project configuration. Publish the game as `index.html` at the project root. For games with separate assets, use URLs prefixed with the game slug or an explicit base URL ending in a slash. All games share one browser origin, so namespace local storage by game.
