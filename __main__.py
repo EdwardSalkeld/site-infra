@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import pulumi
 import pulumi_cloudflare as cloudflare
@@ -183,62 +182,17 @@ liff_config.build_config = {
 }
 static_site(liff_config)
 
-# Each game deploys independently. Only the Worker owns the shared hostname.
-games = {
-    "minigolf": StaticSiteConfig(
-        resource_name="minigolf",
-        site_name="salkeld-minigolf",
-        repo_name="minigolf",
-        build_config={
-            "build_caching": False,
-            "build_command": "node --test && node build.mjs",
-            "destination_dir": "/dist",
-            "root_dir": "/",
-        },
-    ),
-    "carpark": StaticSiteConfig(
-        resource_name="carpark",
-        site_name="salkeld-carpark",
-        repo_name="carpark",
-        build_config={
-            "build_caching": False,
-            "build_command": "node --test engine.test.js && mkdir -p public && cp index.html engine.js game.js public/",
-            "destination_dir": "/public",
-            "root_dir": "/",
-        },
-    ),
-    "golden-key": StaticSiteConfig(
-        resource_name="golden-key",
-        site_name="salkeld-golden-key",
-        repo_name="golden-key",
-        build_config={
-            "build_caching": False,
-            "build_command": "node build.mjs && mkdir -p public && cp index.html FONT-LICENSE.txt public/",
-            "destination_dir": "/public",
-            "root_dir": "/",
-        },
-    ),
-}
-origins = {slug: pages_project(game).subdomain for slug, game in games.items()}
-router = cloudflare.WorkersScript(
-    "game-router",
-    account_id=account_id,
-    script_name="salkeld-game",
-    main_module="game-router.mjs",
-    content=Path(__file__).with_name("game-router.mjs").read_text(encoding="utf-8"),
-    compatibility_date="2025-12-01",
-    bindings=[
-        {
-            "name": "GAMES",
-            "type": "plain_text",
-            "text": pulumi.Output.json_dumps(origins),
-        }
-    ],
+arcade = StaticSiteConfig(
+    resource_name="arcade",
+    site_name="salkeld-arcade",
+    repo_name="arcade",
+    domain_name=f"game.{domain_name}",
+    build_config={
+        "build_caching": False,
+        "build_command": "node build.mjs",
+        "destination_dir": "/dist",
+        "root_dir": "/",
+    },
 )
-cloudflare.WorkersCustomDomain(
-    "game-domain",
-    account_id=account_id,
-    zone_id=zone,
-    hostname=f"game.{domain_name}",
-    service=router.script_name,
-)
+# Release the Worker's hostname before binding it to Pages in a separate update.
+pages_project(arcade)
