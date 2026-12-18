@@ -44,13 +44,6 @@ uv run ty check .
 
 ## Games
 
-[Palm Putt](https://game.salkeld.net/minigolf/) runs its tests and bundles the game into a single HTML file in `dist/`. Both `/minigolf` and `/minigolf/` accept shared rounds such as `?course=12&holes=18`.
+The salkeld-arcade Pages project builds EdwardSalkeld/arcade with `node build.mjs` and publishes `dist/`. Grant the Cloudflare GitHub app access to the repository before deploying. The root build discovers games by their game.json manifests. New games only require an arcade PR.
 
-[Carpark](https://game.salkeld.net/carpark/) runs its engine tests before Pages publishes the HTML and two scripts. The Worker redirects `/carpark` to `/carpark/` so relative script URLs resolve within the game directory.
-
-
-The `salkeld-game` Worker owns `game.salkeld.net`. Each entry in the `games` dictionary creates an independent Pages project and maps its URL prefix to the project's assigned Pages hostname. For example, `/golden-key?map=2` requests `/?map=2` from the Golden Key project. The root is reserved for a future directory.
-
-To add a game, grant the Cloudflare GitHub app access to its repository and add a unique slug and project configuration. Publish the game as `index.html` at the project root. For games with separate assets, use URLs prefixed with the game slug or an explicit base URL ending in a slash. All games share one browser origin, so namespace local storage by game.
-
-Run `node --test game-router.test.mjs` to check routing. The Cloudflare API token used by Pulumi needs permission to manage Workers scripts and custom domains as well as Pages.
+During migration, verify the Pages deployment at its assigned pages.dev address before attaching game.salkeld.net. If Pages has no initial deployment, trigger a production deployment from the Pages dashboard.
