@@ -185,6 +185,17 @@ static_site(liff_config)
 
 # Each game deploys independently. Only the Worker owns the shared hostname.
 games = {
+    "minigolf": StaticSiteConfig(
+        resource_name="minigolf",
+        site_name="salkeld-minigolf",
+        repo_name="minigolf",
+        build_config={
+            "build_caching": False,
+            "build_command": "node --test && node build.mjs",
+            "destination_dir": "/dist",
+            "root_dir": "/",
+        },
+    ),
     "carpark": StaticSiteConfig(
         resource_name="carpark",
         site_name="salkeld-carpark",
