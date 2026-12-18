@@ -194,5 +194,4 @@ arcade = StaticSiteConfig(
         "root_dir": "/",
     },
 )
-# Release the Worker's hostname before binding it to Pages in a separate update.
-pages_project(arcade)
+static_site(arcade)

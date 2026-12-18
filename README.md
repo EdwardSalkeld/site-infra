@@ -46,4 +46,4 @@ uv run ty check .
 
 The salkeld-arcade Pages project builds EdwardSalkeld/arcade with `node build.mjs` and publishes `dist/`. Grant the Cloudflare GitHub app access to the repository before deploying. The root build discovers games by their game.json manifests. New games only require an arcade PR.
 
-During migration, verify the Pages deployment at its assigned pages.dev address before attaching game.salkeld.net. If Pages has no initial deployment, trigger a production deployment from the Pages dashboard.
+[The arcade](https://game.salkeld.net/) serves the directory and each game from the same Pages project. Existing links under `/carpark/`, `/golden-key/` and `/minigolf/` keep their paths. Namespace browser storage keys by game.
