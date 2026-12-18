@@ -4,6 +4,7 @@ import router from "./game-router.mjs";
 
 const env = { GAMES: JSON.stringify({
   "golden-key": "salkeld-golden-key.pages.dev",
+  minigolf: "salkeld-minigolf.pages.dev",
   carpark: "salkeld-carpark.pages.dev",
 }) };
 
@@ -14,6 +15,8 @@ test("routes games and nested assets, preserving query strings", async (t) => {
     return new Response(null, { status: 200 });
   });
   for (const [path, method] of [
+    ["/minigolf?course=12&holes=18", "GET"],
+    ["/minigolf/", "HEAD"],
     ["/golden-key?map=2", "GET"],
     ["/golden-key/", "HEAD"],
     ["/carpark/images/car.png?v=2", "GET"],
@@ -23,6 +26,8 @@ test("routes games and nested assets, preserving query strings", async (t) => {
     assert.equal(response.status, 200);
   }
   assert.deepEqual(calls, [
+    ["https://salkeld-minigolf.pages.dev/?course=12&holes=18", "GET"],
+    ["https://salkeld-minigolf.pages.dev/", "HEAD"],
     ["https://salkeld-golden-key.pages.dev/?map=2", "GET"],
     ["https://salkeld-golden-key.pages.dev/", "HEAD"],
     ["https://salkeld-carpark.pages.dev/images/car.png?v=2", "GET"],

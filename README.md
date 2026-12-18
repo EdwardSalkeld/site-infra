@@ -44,6 +44,8 @@ uv run ty check .
 
 ## Games
 
+[Palm Putt](https://game.salkeld.net/minigolf/) runs its tests and bundles the game into a single HTML file in `dist/`. Both `/minigolf` and `/minigolf/` accept shared rounds such as `?course=12&holes=18`.
+
 [Carpark](https://game.salkeld.net/carpark/) runs its engine tests before Pages publishes the HTML and two scripts. The Worker redirects `/carpark` to `/carpark/` so relative script URLs resolve within the game directory.
 
 
