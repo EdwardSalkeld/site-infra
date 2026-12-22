@@ -199,12 +199,14 @@ static_site(arcade)
 
 def homecloud_buckets():
     # Homecloud's docs/setup.md lists what the app and its Worker expect here.
+    # Location only applies when a bucket is created, so a later difference must
+    # not replace the bucket.
     files = cloudflare.R2Bucket(
         "homecloud-files",
         account_id=account_id,
         name="homecloud-files",
         location="weur",
-        opts=pulumi.ResourceOptions(protect=True),
+        opts=pulumi.ResourceOptions(protect=True, ignore_changes=["location"]),
     )
     cloudflare.R2BucketCors(
         "homecloud-files-cors",
@@ -216,7 +218,7 @@ def homecloud_buckets():
                 "allowed": {
                     "origins": ["https://files.alcachofa.faith"],
                     "methods": ["PUT"],
-                    "headers": ["content-type"],
+                    "headers": ["content-type", "if-none-match"],
                 },
                 "max_age_seconds": 3600,
             }
@@ -228,6 +230,7 @@ def homecloud_buckets():
         account_id=account_id,
         name="homecloud-shared",
         location="weur",
+        opts=pulumi.ResourceOptions(ignore_changes=["location"]),
     )
     # A backstop: the app deletes expired copies, and none lasts over 30 days
     cloudflare.R2BucketLifecycle(
