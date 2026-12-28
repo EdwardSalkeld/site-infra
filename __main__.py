@@ -251,3 +251,45 @@ def homecloud_buckets():
 
 
 homecloud_buckets()
+
+
+def example_site():
+    # A demo site that runs on Falcon, in EdwardSalkeld/lab. DNS-only, so that
+    # Falcon can get its certificate over HTTP.
+    hostname = f"example.{domain_name}"
+    cloudflare.DnsRecord(
+        "example-site-dns",
+        name=hostname,
+        proxied=False,
+        ttl=300,
+        type="CNAME",
+        content="falcon.alcachofa.faith",
+        zone_id=zone,
+    )
+
+    media = cloudflare.R2Bucket(
+        "example-site-media",
+        account_id=account_id,
+        name="example-site-media",
+        location="weur",
+        opts=pulumi.ResourceOptions(protect=True, ignore_changes=["location"]),
+    )
+    cloudflare.R2BucketCors(
+        "example-site-media-cors",
+        account_id=account_id,
+        bucket_name=media.name,
+        rules=[
+            {
+                "id": "browser-uploads",
+                "allowed": {
+                    "origins": [f"https://{hostname}"],
+                    "methods": ["PUT"],
+                    "headers": ["content-type"],
+                },
+                "max_age_seconds": 3600,
+            }
+        ],
+    )
+
+
+example_site()
